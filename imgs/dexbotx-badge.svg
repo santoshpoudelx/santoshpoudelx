@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="28" viewBox="0 0 88 28" role="img" aria-labelledby="badge-title">
+  <title id="badge-title">DexBotX</title>
+  <rect width="88" height="28" fill="#555"/>
+  <image x="6" y="6" width="16" height="16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIOSURBVDhPfVM7iFpREB0/UdFGEgRB7SKCr1AQDEa0yG5lY2FhvxGFlU0pqFlIu01KO0VkF0GwE2tBy4CIYGejQQvXRlEQn54wNyo+3eTAwLv3nXPmzp25REq8I6JbInohojERyYcY39x8edlut7cAmPMmPhDRExG9EhEuIx6PQ5bl1+Vy+ZROp5mrwHsieiaiPZMNBgNcLheCwSC8Xi9MJpMwYAyHw70kScxljYCaiH4Q0U6lUglRvV7HZDLBarXCfD5Hq9VCtVo9GsBut+8OGtbSJyL6zZkjkQhGo5EgyrKMxWKBzWYj1vv9/tyAy2INa+knix0OB7rdriANBgMkk0n4/X5Eo1E0m03sdrtLAw7W0i9eJBIJQZhOpwiFQooLtFqtoow3DFhLU14UCgVBqNVq0Gq1V11IpVJYr9fo9/uw2WzHfdb+NSgWi8KgVCpdiTmcTifC4TB8Ph90Op3CQJSQzWaFQa/XOz+iCL1ej8fH75Ak6dJYlCAukZ25fkalUhEZOZPFYhHmy+USjUYDHo/nvERxiaKNarUa+XxetI1bNh6PkcvlEAgE0Ol0hPFsNsPDtwcxWOdtPA2S0WhEJpMRYka5XBaZPjqdaLfbuPt6Bx425p4PEuM0ynwSt9uN+/Q9YrHYqd7A5wDMZjN/87grRvmI/z4mjUbD2fkfc64e0xH/fM6HPf6neM5/ADFgipLETv+rAAAAAElFTkSuQmCC"/>
+  <text x="28" y="18" fill="#fff" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10" font-weight="700" letter-spacing=".2">DEXBOTX</text>
+</svg>
