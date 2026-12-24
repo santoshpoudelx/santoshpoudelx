@@ -34,17 +34,11 @@ const santosh = {
 
 <br/>
 
-## 🌍 All Public Repositories
+## 🌟 Top 3 Repositories by Commits
 
-<div align="center">
-
-<a href="https://github.com/santoshpoudelx?tab=repositories">Browse all public repositories on GitHub</a>
-
-</div>
-
-<!-- public-repositories:start -->
-Repository inventory refreshes automatically from GitHub's public repository data.
-<!-- public-repositories:end -->
+<!-- top-repositories:start -->
+_The top three repositories are populated automatically from GitHub commit data._
+<!-- top-repositories:end -->
 
 <br/>
 
@@ -78,7 +72,7 @@ Repository inventory refreshes automatically from GitHub's public repository dat
 
 <img src="./contribution-candles.svg" alt="Static candlestick-style chart of daily GitHub contributions over the last 31 days" width="1200" height="390"/>
 
-<p><sub>Contribution charts, repository totals, and per-repository stars refresh automatically every three days from public GitHub data.</sub></p>
+<p><sub>Contribution charts, repository totals, per-repository stars, and the top-three commit ranking refresh every three days from public GitHub data.</sub></p>
 
 </div>
 
