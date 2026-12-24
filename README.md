@@ -118,6 +118,6 @@ const santosh = {
 
 <br/><br/>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=120&section=footer&text=Thanks+for+stopping+by!&fontSize=22&fontColor=ffffff&animation=twinkling&fontAlignY=70" width="100%" alt="Footer"/>
+<img src="./imgs/footer.webp" width="100%" alt="Footer"/>
 
 </div>
