@@ -70,27 +70,38 @@ async function main() {
     }
   }
 
-  function countPaginatedItems(response, items, repo, resource) {
+  function getNextPageUrl(response, repo, resource) {
     const linkHeader = response.headers && response.headers.get("link");
-    const lastLink = typeof linkHeader === "string"
-      ? linkHeader.split(",").map((link) => link.trim()).find((link) => link.includes('rel="last"'))
+    const nextLink = typeof linkHeader === "string"
+      ? linkHeader.split(",").map((link) => link.trim()).find((link) => /;\s*rel="next"/.test(link))
       : undefined;
-    if (lastLink) {
-      const linkStart = lastLink.indexOf("<");
-      const linkEnd = lastLink.indexOf(">", linkStart + 1);
-      if (linkStart < 0 || linkEnd < 0) {
-        throw new Error(`GitHub API returned a malformed ${resource} pagination link for ${repo}.`);
-      }
-      const lastPage = Number(new URL(lastLink.slice(linkStart + 1, linkEnd)).searchParams.get("page"));
-      if (!Number.isInteger(lastPage) || lastPage < 1) {
-        throw new Error(`GitHub API returned an invalid ${resource} page count for ${repo}.`);
-      }
-      return lastPage;
+    if (!nextLink) {
+      return null;
     }
-    if (typeof linkHeader === "string" && linkHeader.includes('rel="next"')) {
-      throw new Error(`GitHub API omitted the final ${resource} page for ${repo}.`);
+
+    const linkMatch = nextLink.match(/^<([^>]+)>/);
+    if (!linkMatch) {
+      throw new Error(`GitHub API returned a malformed ${resource} pagination link for ${repo}.`);
     }
-    return items.length;
+    return new URL(linkMatch[1]);
+  }
+
+  async function countPaginatedItems(response, items, repo, resource) {
+    let total = 0;
+    let pageResponse = response;
+    let pageItems = items;
+    while (true) {
+      if (!Array.isArray(pageItems) || pageItems.length > 100) {
+        throw new Error(`GitHub API returned an invalid ${resource} page for ${repo}.`);
+      }
+      total += pageItems.length;
+      const nextPageUrl = getNextPageUrl(pageResponse, repo, resource);
+      if (!nextPageUrl) {
+        return total;
+      }
+      pageResponse = await fetchGitHubResponse(nextPageUrl);
+      pageItems = await pageResponse.json();
+    }
   }
 
   async function countRepositoryCommits(repo) {
@@ -98,7 +109,7 @@ async function main() {
     if (repo.default_branch) {
       commitsUrl.searchParams.set("sha", repo.default_branch);
     }
-    commitsUrl.searchParams.set("per_page", "1");
+    commitsUrl.searchParams.set("per_page", "100");
     const response = await fetchGitHubResponse(commitsUrl, [409]);
     if (response.status === 409) {
       const error = await response.json();
@@ -109,7 +120,7 @@ async function main() {
     }
 
     const commits = await response.json();
-    if (!Array.isArray(commits) || commits.length > 1) {
+    if (!Array.isArray(commits) || commits.length > 100) {
       throw new Error(`GitHub API returned an invalid commit list for ${repo.name}.`);
     }
     if (commits.length === 0) {
@@ -124,13 +135,14 @@ async function main() {
     for (const [key, value] of Object.entries(query)) {
       resourceUrl.searchParams.set(key, value);
     }
-    resourceUrl.searchParams.set("per_page", "1");
+    resourceUrl.searchParams.set("per_page", "100");
+    resourceUrl.searchParams.set("page", "1");
     const response = await fetchGitHubResponse(resourceUrl, allowNotFound ? [404] : []);
     if (response.status === 404 && allowNotFound) {
       return null;
     }
     const items = await response.json();
-    if (!Array.isArray(items) || items.length > 1) {
+    if (!Array.isArray(items) || items.length > 100) {
       throw new Error(`GitHub API returned an invalid ${resource} list for ${repo.name}.`);
     }
     return countPaginatedItems(response, items, repo.name, resource);
