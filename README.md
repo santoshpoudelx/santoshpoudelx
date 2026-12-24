@@ -108,9 +108,12 @@ const santosh = {
 
 <div align="center">
 
-<a href="https://santosh2.com.np"><img src="https://img.shields.io/badge/Website-0d1117?style=for-the-badge&logo=googlechrome&logoColor=00F5D4" alt="Website"/></a>
-<a href="https://github.com/santoshpoudelx"><img src="https://img.shields.io/badge/GitHub-0d1117?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
-<a href="mailto:hi@santoshpoudel06.com.np"><img src="https://img.shields.io/badge/Email-0d1117?style=for-the-badge&logo=gmail&logoColor=EA4335" alt="Email"/></a>
+<a href="https://santosh2.com.np"><img src="./imgs/website-badge.svg" alt="Website"/></a>
+<a href="https://santosh2.com.np/blog"><img src="./imgs/blog-badge.svg" alt="Blog"/></a>
+<a href="https://github.com/santoshpoudelx/santoshpoudelx"><img src="./imgs/give-star-badge.svg" alt="Give this repository a star"/></a>
+<a href="mailto:poudel@rima.com.np"><img src="https://img.shields.io/badge/Email-0d1117?style=for-the-badge&logo=gmail&logoColor=EA4335" alt="Email"/></a>
+<a href="https://github.com/santoshpoudelx"><img src="./imgs/collaborate-badge.svg" alt="Collaborate"/></a>
+<img src="./imgs/nepali-badge.svg" alt="Nepal flag"/>
 
 <br/><br/>
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="28" viewBox="0 0 100 28" role="img" aria-labelledby="badge-title">
+  <title id="badge-title">Give Star</title>
+  <rect width="100" height="28" fill="#0d1117"/>
+  <path d="m17 3.5 3.25 6.58 7.26 1.06-5.25 5.12 1.24 7.23L17 20.08l-6.5 3.41 1.24-7.23-5.25-5.12 7.26-1.06z" transform="translate(8 7) scale(.55)" fill="#e3b341"/>
+  <text x="34" y="18" fill="#fff" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10" font-weight="700">Give Star</text>
+</svg>

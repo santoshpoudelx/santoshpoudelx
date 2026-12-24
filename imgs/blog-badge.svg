@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="28" viewBox="0 0 64 28" role="img" aria-labelledby="badge-title">
+  <title id="badge-title">Blog</title>
+  <rect width="64" height="28" fill="#0d1117"/>
+  <g fill="none" stroke="#00f5d4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" transform="translate(2.1 2.1) scale(.85)">
+    <path d="M7 4.75h9l5 5v13.5H7z"/>
+    <path d="M16 4.75v5h5M10 13h8M10 16.5h8M10 20h5"/>
+  </g>
+  <text x="30" y="18" fill="#fff" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10" font-weight="700">Blog</text>
+</svg>

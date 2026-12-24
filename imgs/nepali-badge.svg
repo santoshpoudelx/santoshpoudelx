@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="28" viewBox="0 0 92 28" role="img" aria-labelledby="badge-title">
+  <title id="badge-title">Nepal</title>
+  <rect width="92" height="28" fill="#0d1117"/>
+  <g transform="translate(8 5) scale(.229)">
+    <path id="np-flag-shape" d="M -15,37.5735931288 h 60 L -15,0 v 80 h 60 L -15,20 z" fill="#dc143c"/>
+    <use href="#np-flag-shape" fill="none" stroke="#003893" stroke-width="5.165"/>
+    <g fill="#fff">
+      <path d="M -11.9502769431,23.4834957055 A 12.8400974233,12.8400974233 0 0,0 11.9502769431,23.4834957055 A 11.9502769431 11.9502769431 0 0,1 -11.9502769431,23.4834957055"/>
+      <g transform="translate(0 29.045) scale(5.56106)">
+        <circle r="1"/>
+        <g id="np-upper-rays">
+          <g id="np-upper-rays-half">
+            <path id="np-upper-ray" d="M 0.195090322016,-0.980785280403 L 0,-1.388784109750 L -0.195090322016,-0.980785280403" transform="rotate(11.25)"/>
+            <use href="#np-upper-ray" transform="rotate(22.5)"/>
+            <use href="#np-upper-ray" transform="rotate(45)"/>
+          </g>
+          <use href="#np-upper-rays-half" transform="rotate(67.5)"/>
+        </g>
+        <use href="#np-upper-rays" transform="scale(-1 1)"/>
+      </g>
+      <g transform="matrix(8.1434 0 0 8.1434 0 58.787)">
+        <circle r="1"/>
+        <g id="np-lower-rays">
+          <g id="np-lower-rays-half">
+            <path id="np-lower-ray" d="M 0.258819045103,0.965925826289 L 0,1.576749285537 L -0.258819045103,0.965925826289"/>
+            <use href="#np-lower-ray" transform="rotate(180)"/>
+          </g>
+          <use href="#np-lower-rays-half" transform="rotate(90)"/>
+        </g>
+        <use href="#np-lower-rays" transform="rotate(30)"/>
+        <use href="#np-lower-rays" transform="rotate(60)"/>
+      </g>
+    </g>
+  </g>
+  <text x="31" y="18" fill="#fff" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10" font-weight="700">Nepal</text>
+</svg>
