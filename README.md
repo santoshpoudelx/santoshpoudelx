@@ -113,6 +113,7 @@ const santosh = {
 <a href="https://github.com/santoshpoudelx/santoshpoudelx"><img src="./imgs/give-star-badge.svg" alt="Give this repository a star"/></a>
 <a href="mailto:poudel@rima.com.np"><img src="https://img.shields.io/badge/Email-0d1117?style=for-the-badge&logo=gmail&logoColor=EA4335" alt="Email"/></a>
 <a href="https://github.com/santoshpoudelx"><img src="./imgs/collaborate-badge.svg" alt="Collaborate"/></a>
+<br/>
 <img src="./imgs/nepali-badge.svg" alt="Nepal flag"/>
 
 <br/><br/>
