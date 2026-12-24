@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="180" viewBox="0 0 1200 180" role="img" aria-labelledby="repos-title repos-description">
+  <title id="repos-title">Top non-fork public repositories by commit count for santoshpoudelx</title>
+  <desc id="repos-description">Website_desk_06, DexbotX, and VerifiAI ranked by commits on their default branches, excluding forks. Refreshed automatically by the repository metrics workflow.</desc>
+  <g>
+    <title>Website_desk_06: 72 commits on the default branch</title>
+    <rect x="50" y="28" width="350" height="124" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="70" y="77" fill="#58a6ff" font-size="21" font-weight="700">Website_desk_06</text>
+    <text x="70" y="109" fill="#c9d1d9" font-size="14">72 commits</text>
+  </g>
+  <g>
+    <title>DexbotX: 64 commits on the default branch</title>
+    <rect x="425" y="28" width="350" height="124" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="445" y="77" fill="#58a6ff" font-size="21" font-weight="700">DexbotX</text>
+    <text x="445" y="109" fill="#c9d1d9" font-size="14">64 commits</text>
+  </g>
+  <g>
+    <title>VerifiAI: 64 commits on the default branch</title>
+    <rect x="800" y="28" width="350" height="124" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="820" y="77" fill="#58a6ff" font-size="21" font-weight="700">VerifiAI</text>
+    <text x="820" y="109" fill="#c9d1d9" font-size="14">64 commits</text>
+  </g>
+</svg>

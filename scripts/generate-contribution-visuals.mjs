@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 const username = process.env.GITHUB_USERNAME;
 const outputDir = process.env.OUTPUT_DIR ?? ".";
+const imagesDir = join(outputDir, "imgs");
 const githubToken = process.env.GITHUB_TOKEN;
 const dayMs = 24 * 60 * 60 * 1000;
 const daysToShow = 31;
@@ -45,7 +46,10 @@ async function main() {
     if (!Array.isArray(pageRepos)) {
       throw new Error("GitHub API returned an unexpected repository list.");
     }
-    publicRepos.push(...pageRepos.filter((repo) => repo.private === false));
+    if (pageRepos.some((repo) => typeof repo.fork !== "boolean")) {
+      throw new Error("GitHub API returned a repository without a valid fork flag.");
+    }
+    publicRepos.push(...pageRepos.filter((repo) => repo.private === false && repo.fork === false));
     if (pageRepos.length < 100) {
       break;
     }
@@ -60,9 +64,33 @@ async function main() {
       || !Number.isInteger(repo.forks_count)
       || repo.forks_count < 0
       || (repo.language !== null && typeof repo.language !== "string")
+      || (repo.license !== null && (typeof repo.license !== "object" || typeof repo.license.spdx_id !== "string"))
     ) {
       throw new Error("GitHub API returned an invalid public repository.");
     }
+  }
+
+  function countPaginatedItems(response, items, repo, resource) {
+    const linkHeader = response.headers && response.headers.get("link");
+    const lastLink = typeof linkHeader === "string"
+      ? linkHeader.split(",").map((link) => link.trim()).find((link) => link.includes('rel="last"'))
+      : undefined;
+    if (lastLink) {
+      const linkStart = lastLink.indexOf("<");
+      const linkEnd = lastLink.indexOf(">", linkStart + 1);
+      if (linkStart < 0 || linkEnd < 0) {
+        throw new Error(`GitHub API returned a malformed ${resource} pagination link for ${repo}.`);
+      }
+      const lastPage = Number(new URL(lastLink.slice(linkStart + 1, linkEnd)).searchParams.get("page"));
+      if (!Number.isInteger(lastPage) || lastPage < 1) {
+        throw new Error(`GitHub API returned an invalid ${resource} page count for ${repo}.`);
+      }
+      return lastPage;
+    }
+    if (typeof linkHeader === "string" && linkHeader.includes('rel="next"')) {
+      throw new Error(`GitHub API omitted the final ${resource} page for ${repo}.`);
+    }
+    return items.length;
   }
 
   async function countRepositoryCommits(repo) {
@@ -88,26 +116,63 @@ async function main() {
       return 0;
     }
 
-    const linkHeader = response.headers && response.headers.get("link");
-    const lastLink = typeof linkHeader === "string"
-      ? linkHeader.split(",").map((link) => link.trim()).find((link) => link.includes('rel="last"'))
-      : undefined;
-    if (lastLink) {
-      const linkStart = lastLink.indexOf("<");
-      const linkEnd = lastLink.indexOf(">", linkStart + 1);
-      if (linkStart < 0 || linkEnd < 0) {
-        throw new Error(`GitHub API returned a malformed commit pagination link for ${repo.name}.`);
-      }
-      const lastPage = Number(new URL(lastLink.slice(linkStart + 1, linkEnd)).searchParams.get("page"));
-      if (!Number.isInteger(lastPage) || lastPage < 1) {
-        throw new Error(`GitHub API returned an invalid commit page count for ${repo.name}.`);
-      }
-      return lastPage;
+    return countPaginatedItems(response, commits, repo.name, "commit");
+  }
+
+  async function countRepositoryItems(repo, resource, query = {}, allowNotFound = false) {
+    const resourceUrl = new URL(`https://api.github.com/repos/${username}/${encodeURIComponent(repo.name)}/${resource}`);
+    for (const [key, value] of Object.entries(query)) {
+      resourceUrl.searchParams.set(key, value);
     }
-    if (typeof linkHeader === "string" && linkHeader.includes('rel="next"')) {
-      throw new Error(`GitHub API omitted the final commit page for ${repo.name}.`);
+    resourceUrl.searchParams.set("per_page", "1");
+    const response = await fetchGitHubResponse(resourceUrl, allowNotFound ? [404] : []);
+    if (response.status === 404 && allowNotFound) {
+      return null;
     }
-    return commits.length;
+    const items = await response.json();
+    if (!Array.isArray(items) || items.length > 1) {
+      throw new Error(`GitHub API returned an invalid ${resource} list for ${repo.name}.`);
+    }
+    return countPaginatedItems(response, items, repo.name, resource);
+  }
+
+  async function getRepositoryContributorLogins(repo) {
+    const logins = new Set();
+    for (let page = 1; ; page += 1) {
+      const contributorsUrl = new URL(`https://api.github.com/repos/${username}/${encodeURIComponent(repo.name)}/contributors`);
+      contributorsUrl.searchParams.set("per_page", "100");
+      contributorsUrl.searchParams.set("page", String(page));
+
+      let response;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        response = await fetchGitHubResponse(contributorsUrl, [204]);
+        if (response.status !== 202) {
+          break;
+        }
+        if (attempt === 2) {
+          throw new Error(`GitHub contributor data is still being generated for ${repo.name}.`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      if (response.status === 204) {
+        break;
+      }
+
+      const contributors = await response.json();
+      if (!Array.isArray(contributors) || contributors.length > 100) {
+        throw new Error(`GitHub API returned an invalid contributor list for ${repo.name}.`);
+      }
+      for (const contributor of contributors) {
+        if (typeof contributor.login !== "string" || contributor.login.length === 0) {
+          throw new Error(`GitHub API returned a contributor without a login for ${repo.name}.`);
+        }
+        logins.add(contributor.login.toLowerCase());
+      }
+      if (contributors.length < 100) {
+        break;
+      }
+    }
+    return logins;
   }
 
   const repositoriesWithCommitCounts = await Promise.all(publicRepos.map(async (repo) => ({
@@ -117,6 +182,27 @@ async function main() {
   const topCommittedRepos = [...repositoriesWithCommitCounts]
     .sort((a, b) => b.commitCount - a.commitCount || a.name.localeCompare(b.name))
     .slice(0, 3);
+
+  const repositoryActivity = await Promise.all(publicRepos.map(async (repo) => {
+    const [issueAndPullCount, pullRequestCount, contributorLogins] = await Promise.all([
+      countRepositoryItems(repo, "issues", { state: "all" }, true),
+      countRepositoryItems(repo, "pulls", { state: "all" }),
+      getRepositoryContributorLogins(repo),
+    ]);
+    if (issueAndPullCount !== null && pullRequestCount > issueAndPullCount) {
+      throw new Error(`GitHub API returned more pull requests than combined issues and pull requests for ${repo.name}.`);
+    }
+    return {
+      issueCount: issueAndPullCount === null ? 0 : issueAndPullCount - pullRequestCount,
+      pullRequestCount,
+      contributorLogins,
+    };
+  }));
+  const allContributorLogins = new Set(repositoryActivity.flatMap((activity) => [...activity.contributorLogins]));
+  const totalIssues = repositoryActivity.reduce((total, activity) => total + activity.issueCount, 0);
+  const totalPullRequests = repositoryActivity.reduce((total, activity) => total + activity.pullRequestCount, 0);
+  const uniqueContributorCount = allContributorLogins.size;
+  const licensedRepositoryCount = publicRepos.filter((repo) => repo.license !== null).length;
 
   const profile = await fetchGitHubJson(`https://api.github.com/users/${username}`);
   if (!Number.isInteger(profile.followers) || profile.followers < 0) {
@@ -244,9 +330,9 @@ async function main() {
   </svg>`;
 
   const metricCards = [
-    { label: "Public repositories", value: publicRepos.length },
-    { label: "Stars across public repos", value: totalStars },
-    { label: "Forks across public repos", value: totalForks },
+    { label: "Original public repositories", value: publicRepos.length },
+    { label: "Stars on original repos", value: totalStars },
+    { label: "Forks of original repos", value: totalForks },
     { label: "GitHub followers", value: profile.followers },
   ];
   const metricCardWidth = 264;
@@ -269,25 +355,36 @@ async function main() {
     }).join("");
   const profileMetricsSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="270" viewBox="0 0 1200 270" role="img" aria-labelledby="metrics-title metrics-description">
     <title id="metrics-title">GitHub profile metrics for ${escapeXml(username)}</title>
-    <desc id="metrics-description">${publicRepos.length} public repositories, ${totalStars} stars, ${totalForks} forks, and ${profile.followers} followers. Language shares count repositories by their primary language.</desc>
-    <text x="600" y="42" fill="#f0f6fc" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" text-anchor="middle">All Public Repository Metrics</text>
+    <desc id="metrics-description">${publicRepos.length} non-fork public repositories, ${totalStars} stars, ${totalForks} forks, and ${profile.followers} followers. Language shares count repositories by their primary language.</desc>
+    <text x="600" y="42" fill="#f0f6fc" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" text-anchor="middle">All Public Non-Fork Repository Metrics</text>
     ${metricCardsSvg}
     ${languageRows}
   </svg>`;
 
-  const escapeMarkdownCell = (value) => String(value)
-    .replace(/\|/g, "\\|")
-    .replace(/\r?\n/g, " ");
-  const topRepositoryRows = topCommittedRepos.map((repo) => (
-    `| [${escapeMarkdownCell(repo.name)}](https://github.com/${username}/${encodeURIComponent(repo.name)})`
-    + ` | ${numberFormat.format(repo.commitCount)} |`
-  ));
-  const topRepositoryTable = [
-    "| Repository | Commits on default branch |",
-    "| --- | ---: |",
-    ...topRepositoryRows,
+  const repositoriesUrl = `https://github.com/${username}?tab=repositories`;
+  const issuesUrl = `https://github.com/issues?q=${encodeURIComponent(`is:issue user:${username}`)}`;
+  const pullRequestsUrl = `https://github.com/pulls?q=${encodeURIComponent(`is:pr user:${username}`)}`;
+  function makeRepositoryBadge(label, value, targetUrl) {
+    const badgeUrl = new URL(
+      `https://img.shields.io/badge/${encodeURIComponent(label)}-${encodeURIComponent(value)}-0e75b6`,
+    );
+    badgeUrl.searchParams.set("style", "for-the-badge");
+    badgeUrl.searchParams.set("logo", "github");
+    badgeUrl.searchParams.set("logoColor", "white");
+    return `[![${label}: ${value}](${badgeUrl})](${targetUrl})`;
+  }
+  const repositoryBadges = [
+    makeRepositoryBadge("Stars across public repos", numberFormat.format(totalStars), repositoriesUrl),
+    makeRepositoryBadge("Forks across public repos", numberFormat.format(totalForks), repositoriesUrl),
+    makeRepositoryBadge("PRs (all time)", numberFormat.format(totalPullRequests), pullRequestsUrl),
+    makeRepositoryBadge("Issues (all time)", numberFormat.format(totalIssues), issuesUrl),
+    makeRepositoryBadge("Unique contributors", numberFormat.format(uniqueContributorCount), repositoriesUrl),
+    makeRepositoryBadge(
+      "Licensed repos",
+      `${numberFormat.format(licensedRepositoryCount)} of ${numberFormat.format(publicRepos.length)}`,
+      repositoriesUrl,
+    ),
   ].join("\n");
-  const readme = await readFile("README.md", "utf8");
   function replaceMarkedSection(content, startMarker, endMarker, replacement) {
     const startIndex = content.indexOf(startMarker);
     const endIndex = content.indexOf(endMarker);
@@ -300,17 +397,34 @@ async function main() {
       throw new Error(`README.md must contain exactly one valid ${startMarker} marker pair.`);
     }
     return content.slice(0, startIndex + startMarker.length)
-      + "\n\n"
+      + "\n"
       + replacement
-      + "\n\n"
+      + "\n"
       + content.slice(endIndex);
   }
+  const readme = await readFile("README.md", "utf8");
   const updatedReadme = replaceMarkedSection(
     readme,
-    "<!-- top-repositories:start -->",
-    "<!-- top-repositories:end -->",
-    topRepositoryTable,
+    "<!-- all-repository-badges:start -->",
+    "<!-- all-repository-badges:end -->",
+    repositoryBadges,
   );
+
+  const topRepoCardWidth = 350;
+  const topRepoCardGap = 25;
+  const topRepoCardsStart = 50;
+  const topRepoCardsSvg = topCommittedRepos.length === 0
+    ? `<text x="600" y="100" fill="#8b949e" font-size="16" text-anchor="middle">No public repositories found</text>`
+    : topCommittedRepos.map((repo, index) => {
+      const x = topRepoCardsStart + index * (topRepoCardWidth + topRepoCardGap);
+      const visibleName = repo.name.length > 28 ? `${repo.name.slice(0, 25)}...` : repo.name;
+      return `<g><title>${escapeXml(repo.name)}: ${numberFormat.format(repo.commitCount)} commits on the default branch</title><rect x="${x}" y="28" width="${topRepoCardWidth}" height="124" rx="12" fill="#161b22" stroke="#30363d"/><text x="${x + 20}" y="77" fill="#58a6ff" font-size="21" font-weight="700">${escapeXml(visibleName)}</text><text x="${x + 20}" y="109" fill="#c9d1d9" font-size="14">${numberFormat.format(repo.commitCount)} commits</text></g>`;
+    }).join("");
+  const topRepositoriesSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="180" viewBox="0 0 1200 180" role="img" aria-labelledby="repos-title repos-description">
+    <title id="repos-title">Top non-fork public repositories by commit count for ${escapeXml(username)}</title>
+    <desc id="repos-description">${topCommittedRepos.map((repo) => `${repo.name}: ${numberFormat.format(repo.commitCount)} commits`).join("; ")}. Fork repositories are excluded.</desc>
+    ${topRepoCardsSvg}
+  </svg>`;
   const allContributions = [...contributionsByDate.values()].sort((a, b) => a.date.localeCompare(b.date));
   const calendarStart = new Date(`${allContributions[0].date}T00:00:00Z`);
   calendarStart.setUTCDate(calendarStart.getUTCDate() - calendarStart.getUTCDay());
@@ -391,14 +505,15 @@ async function main() {
     <path d="M${appleX} ${appleY - 5}q2-4 5-2q-1 3-5 3" fill="#39d353"/>
   </svg>`;
 
-  await mkdir(outputDir, { recursive: true });
+  await mkdir(imagesDir, { recursive: true });
   await Promise.all([
-    writeFile(join(outputDir, "contribution-candles.svg"), svg, "utf8"),
-    writeFile(join(outputDir, "contribution-snake.svg"), snakeSvg, "utf8"),
-    writeFile(join(outputDir, "profile-metrics.svg"), profileMetricsSvg, "utf8"),
+    writeFile(join(imagesDir, "contribution-candles.svg"), svg, "utf8"),
+    writeFile(join(imagesDir, "contribution-snake.svg"), snakeSvg, "utf8"),
+    writeFile(join(imagesDir, "profile-metrics.svg"), profileMetricsSvg, "utf8"),
+    writeFile(join(imagesDir, "top-repositories.svg"), topRepositoriesSvg, "utf8"),
     writeFile(join(outputDir, "README.md"), updatedReadme, "utf8"),
   ]);
-  console.log(`Generated contribution charts, repository list, and metrics for ${username} in ${outputDir}.`);
+  console.log(`Generated contribution charts, aggregate repository badges, and metrics for ${username} in ${outputDir}.`);
 }
 
 main().catch((error) => {

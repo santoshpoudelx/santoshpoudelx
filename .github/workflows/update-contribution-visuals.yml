@@ -41,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md contribution-candles.svg contribution-snake.svg profile-metrics.svg
+          git add README.md imgs/contribution-candles.svg imgs/contribution-snake.svg imgs/profile-metrics.svg imgs/top-repositories.svg
           if git diff --cached --quiet; then
             echo "Contribution visuals are already up to date."
             exit 0

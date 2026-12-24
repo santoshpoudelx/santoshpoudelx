@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./banner.svg" alt="Santosh Poudel - Full-Stack Developer" width="100%"/>
+<img src="./imgs/banner.svg" alt="Santosh Poudel - Full-Stack Developer" width="100%"/>
 
 <br/>
 
@@ -10,8 +10,11 @@
 
 <br/>
 
-<a href="https://santosh2.com.np"><img src="https://img.shields.io/badge/Portfolio-santosh2.com.np-00F5D4?style=for-the-badge&logo=googlechrome&logoColor=black" alt="Portfolio"/></a>
-<a href="https://dexbotx.vercel.app"><img src="https://img.shields.io/badge/DexBotX-Discord_Bot-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="DexBotX"/></a>
+<a href="https://santosh2.com.np"><img src="./imgs/portfolio-badge.svg" alt="santosh2.com.np icon"/></a>
+<a href="https://dexbotx.vercel.app"><img src="./imgs/dexbotx-badge.svg" alt="DexBotX"/></a>
+<a href="https://www.rima.com.np"><img src="./imgs/rima-badge.svg" alt="Rima"/></a>
+<a href="https://github.com/santoshpoudelx/VerifiAI"><img src="./imgs/verifiai-badge.svg" alt="VerifiAI"/></a>
+<a href="https://discord.com/users/dexgamex"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord @dexgamex"/></a>
 <a href="https://github.com/santoshpoudelx"><img src="https://komarev.com/ghpvc/?username=santoshpoudelx&label=Profile+Views&color=9b5de5&style=for-the-badge" alt="Profile views"/></a>
 
 </div>
@@ -24,7 +27,7 @@
 const santosh = {
   name: "Santosh Poudel",
   role: "Full-Stack Web Developer",
-  location: "Nepal 🇳🇵",
+  location: "Nepal",
   building: ["SaaS products", "DexBotX - a Discord bot that runs moderation on its own"],
   learning: ["Ethereum", "Sui", "Solana"],
   currentFocus: "shipping clean, fast, scalable web apps",
@@ -36,9 +39,11 @@ const santosh = {
 
 ## 🌟 Top 3 Repositories by Commits
 
-<!-- top-repositories:start -->
-_The top three repositories are populated automatically from GitHub commit data._
-<!-- top-repositories:end -->
+<div align="center">
+
+<img src="./imgs/top-repositories.svg" alt="The three non-fork public repositories with the most commits, ranked dynamically" width="100%"/>
+
+</div>
 
 <br/>
 
@@ -46,7 +51,16 @@ _The top three repositories are populated automatically from GitHub commit data.
 
 <div align="center">
 
-<img src="./profile-metrics.svg" alt="Live aggregate public repository count, stars, forks, followers, and top languages" width="100%"/>
+<!-- all-repository-badges:start -->
+[![Stars across public repos](https://img.shields.io/badge/Stars-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
+[![Forks across public repos](https://img.shields.io/badge/Forks-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
+[![PRs (all time)](https://img.shields.io/badge/PRs_all_time-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/pulls?q=is%3Apr%20user%3Asantoshpoudelx)
+[![Issues (all time)](https://img.shields.io/badge/Issues_all_time-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/issues?q=is%3Aissue%20user%3Asantoshpoudelx)
+[![Unique contributors](https://img.shields.io/badge/Unique_contributors-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
+[![Licensed repos](https://img.shields.io/badge/Licensed_repos-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
+<!-- all-repository-badges:end -->
+
+<img src="./imgs/profile-metrics.svg" alt="Live metrics for public non-fork repositories, including stars, forks, followers, and languages" width="100%"/>
 
 </div>
 
@@ -70,9 +84,7 @@ _The top three repositories are populated automatically from GitHub commit data.
 
 <div align="center">
 
-<img src="./contribution-candles.svg" alt="Static candlestick-style chart of daily GitHub contributions over the last 31 days" width="1200" height="390"/>
-
-<p><sub>Contribution charts, repository totals, per-repository stars, and the top-three commit ranking refresh every three days from public GitHub data.</sub></p>
+<img src="./imgs/contribution-candles.svg" alt="Static candlestick-style chart of daily GitHub contributions over the last 31 days" width="1200" height="390"/>
 
 </div>
 
