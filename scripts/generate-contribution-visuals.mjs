@@ -1,14 +1,85 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const username = process.env.GITHUB_USERNAME;
 const outputDir = process.env.OUTPUT_DIR ?? ".";
+const githubToken = process.env.GITHUB_TOKEN;
 const dayMs = 24 * 60 * 60 * 1000;
 const daysToShow = 31;
 
 if (!username || !/^[A-Za-z0-9-]+$/.test(username)) {
   throw new Error("GITHUB_USERNAME must be a valid GitHub username.");
 }
+
+async function fetchGitHubJson(url) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (githubToken) {
+    headers.Authorization = `Bearer ${githubToken}`;
+  }
+
+  const response = await fetch(url, { headers });
+  if (!response.ok) {
+    const details = (await response.text()).slice(0, 300);
+    throw new Error(`GitHub API returned ${response.status}: ${details}`);
+  }
+  return response.json();
+}
+
+const publicRepos = [];
+for (let page = 1; ; page += 1) {
+  const reposUrl = new URL(`https://api.github.com/users/${username}/repos`);
+  reposUrl.searchParams.set("type", "owner");
+  reposUrl.searchParams.set("sort", "updated");
+  reposUrl.searchParams.set("per_page", "100");
+  reposUrl.searchParams.set("page", String(page));
+  const pageRepos = await fetchGitHubJson(reposUrl);
+  if (!Array.isArray(pageRepos)) {
+    throw new Error("GitHub API returned an unexpected repository list.");
+  }
+  publicRepos.push(...pageRepos.filter((repo) => repo.private === false));
+  if (pageRepos.length < 100) {
+    break;
+  }
+}
+
+for (const repo of publicRepos) {
+  if (
+    typeof repo.name !== "string"
+    || !Number.isInteger(repo.stargazers_count)
+    || repo.stargazers_count < 0
+    || !Number.isInteger(repo.forks_count)
+    || repo.forks_count < 0
+    || (repo.language !== null && typeof repo.language !== "string")
+  ) {
+    throw new Error("GitHub API returned an invalid public repository.");
+  }
+}
+
+const profile = await fetchGitHubJson(`https://api.github.com/users/${username}`);
+if (!Number.isInteger(profile.followers) || profile.followers < 0) {
+  throw new Error("GitHub API returned an invalid follower count.");
+}
+
+const languageTotals = new Map();
+for (const repo of publicRepos) {
+  if (repo.language) {
+    languageTotals.set(repo.language, (languageTotals.get(repo.language) ?? 0) + 1);
+  }
+}
+
+const totalStars = publicRepos.reduce((total, repo) => total + repo.stargazers_count, 0);
+const totalForks = publicRepos.reduce((total, repo) => total + repo.forks_count, 0);
+const numberFormat = new Intl.NumberFormat("en");
+const escapeXml = (value) => String(value)
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&apos;");
 
 const today = new Date();
 today.setUTCHours(0, 0, 0, 0);
@@ -112,6 +183,82 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${chartWidth}" heigh
   ${candles}
 </svg>`;
 
+const metricCards = [
+  { label: "Public repositories", value: publicRepos.length },
+  { label: "Stars across public repos", value: totalStars },
+  { label: "Forks across public repos", value: totalForks },
+  { label: "GitHub followers", value: profile.followers },
+];
+const metricCardWidth = 264;
+const metricCardGap = 20;
+const metricCardsStart = 44;
+const metricCardsSvg = metricCards.map((metric, index) => {
+  const x = metricCardsStart + index * (metricCardWidth + metricCardGap);
+  return `<rect x="${x}" y="80" width="${metricCardWidth}" height="94" rx="12" fill="#161b22" stroke="#30363d"/><text x="${x + 16}" y="112" fill="#8b949e" font-size="14">${escapeXml(metric.label)}</text><text x="${x + 16}" y="151" fill="#f0f6fc" font-size="28" font-weight="700">${numberFormat.format(metric.value)}</text>`;
+}).join("");
+const reposWithLanguage = [...languageTotals.values()].reduce((total, count) => total + count, 0);
+const topLanguages = [...languageTotals.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 6);
+const languageRows = topLanguages.length === 0
+  ? `<text x="600" y="220" fill="#8b949e" font-size="14" text-anchor="middle">No language data available</text>`
+  : topLanguages.map(([language, repoCount], index) => {
+    const x = 56 + index * 184;
+    const percentage = reposWithLanguage === 0 ? 0 : (repoCount / reposWithLanguage) * 100;
+    return `<text x="${x}" y="218" fill="#c9d1d9" font-size="13">${escapeXml(language)}</text><text x="${x}" y="242" fill="#8b949e" font-size="12">${percentage.toFixed(1)}% of repos</text>`;
+  }).join("");
+const profileMetricsSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="270" viewBox="0 0 1200 270" role="img" aria-labelledby="metrics-title metrics-description">
+  <title id="metrics-title">GitHub profile metrics for ${escapeXml(username)}</title>
+  <desc id="metrics-description">${publicRepos.length} public repositories, ${totalStars} stars, ${totalForks} forks, and ${profile.followers} followers. Language shares count repositories by their primary language.</desc>
+  <text x="600" y="42" fill="#f0f6fc" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" text-anchor="middle">All Public Repository Metrics</text>
+  ${metricCardsSvg}
+  ${languageRows}
+</svg>`;
+
+const sortedRepos = [...publicRepos].sort((a, b) => (
+  b.stargazers_count - a.stargazers_count
+  || b.forks_count - a.forks_count
+  || a.name.localeCompare(b.name)
+));
+const escapeMarkdownCell = (value) => String(value)
+  .replace(/\\/g, "\\\\")
+  .replace(/\|/g, "\\|")
+  .replace(/\r?\n/g, " ")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/\[/g, "&#91;")
+  .replace(/\]/g, "&#93;")
+  .replace(/`/g, "&#96;");
+const repositoryTable = [
+  `**${publicRepos.length} public repositories · ${numberFormat.format(totalStars)} total stars · ${numberFormat.format(totalForks)} total forks**`,
+  "",
+  "| Repository | Primary language | Stars | Forks |",
+  "| --- | --- | ---: | ---: |",
+  ...sortedRepos.map((repo) => (
+    `| [${escapeMarkdownCell(repo.name)}](https://github.com/${username}/${encodeURIComponent(repo.name)})`
+    + ` | ${escapeMarkdownCell(repo.language ?? "—")}`
+    + ` | ${numberFormat.format(repo.stargazers_count)}`
+    + ` | ${numberFormat.format(repo.forks_count)} |`
+  )),
+].join("\n");
+const readme = await readFile("README.md", "utf8");
+const startMarker = "<!-- public-repositories:start -->";
+const endMarker = "<!-- public-repositories:end -->";
+const startIndex = readme.indexOf(startMarker);
+const endIndex = readme.indexOf(endMarker);
+if (
+  startIndex < 0
+  || endIndex <= startIndex
+  || readme.indexOf(startMarker, startIndex + startMarker.length) >= 0
+  || readme.indexOf(endMarker, endIndex + endMarker.length) >= 0
+) {
+  throw new Error("README.md must contain exactly one valid public repository marker pair.");
+}
+const updatedReadme = readme.slice(0, startIndex + startMarker.length)
+  + "\n\n"
+  + repositoryTable
+  + "\n\n"
+  + readme.slice(endIndex);
 const allContributions = [...contributionsByDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 const calendarStart = new Date(`${allContributions[0].date}T00:00:00Z`);
 calendarStart.setUTCDate(calendarStart.getUTCDate() - calendarStart.getUTCDay());
@@ -196,5 +343,7 @@ await mkdir(outputDir, { recursive: true });
 await Promise.all([
   writeFile(join(outputDir, "contribution-candles.svg"), svg, "utf8"),
   writeFile(join(outputDir, "contribution-snake.svg"), snakeSvg, "utf8"),
+  writeFile(join(outputDir, "profile-metrics.svg"), profileMetricsSvg, "utf8"),
+  writeFile(join(outputDir, "README.md"), updatedReadme, "utf8"),
 ]);
-console.log(`Generated static contribution charts for ${username} in ${outputDir}.`);
+console.log(`Generated contribution charts, repository list, and metrics for ${username} in ${outputDir}.`);
