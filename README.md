@@ -52,12 +52,12 @@ const santosh = {
 <div align="center">
 
 <!-- all-repository-badges:start -->
-[![Stars across public repos](https://img.shields.io/badge/Stars-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
-[![Forks across public repos](https://img.shields.io/badge/Forks-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
-[![PRs (all time)](https://img.shields.io/badge/PRs_all_time-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/pulls?q=is%3Apr%20user%3Asantoshpoudelx)
-[![Issues (all time)](https://img.shields.io/badge/Issues_all_time-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/issues?q=is%3Aissue%20user%3Asantoshpoudelx)
-[![Unique contributors](https://img.shields.io/badge/Unique_contributors-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
-[![Licensed repos](https://img.shields.io/badge/Licensed_repos-refreshing-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
+[![Stars across public repos: 13](https://img.shields.io/badge/Stars%20across%20public%20repos-13-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
+[![Forks across public repos: 1](https://img.shields.io/badge/Forks%20across%20public%20repos-1-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
+[![PRs (all time): 14](https://img.shields.io/badge/PRs%20(all%20time)-14-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/pulls?q=is%3Apr%20user%3Asantoshpoudelx)
+[![Issues (all time): 0](https://img.shields.io/badge/Issues%20(all%20time)-0-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/issues?q=is%3Aissue%20user%3Asantoshpoudelx)
+[![Unique contributors: 2](https://img.shields.io/badge/Unique%20contributors-2-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
+[![Licensed repos: 1 of 17](https://img.shields.io/badge/Licensed%20repos-1%20of%2017-0e75b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/santoshpoudelx?tab=repositories)
 <!-- all-repository-badges:end -->
 
 <img src="./imgs/profile-metrics.svg" alt="Live metrics for public non-fork repositories, including stars, forks, followers, and languages" width="100%"/>
