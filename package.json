@@ -1,0 +1,44 @@
+{
+  "name": "poudel",
+  "version": "1.0.1",
+  "description": "Download Santosh Poudel's GitHub portfolio README and images during installation.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": "./index.js",
+  "bin": {
+    "poudel": "bin/poudel.js"
+  },
+  "files": [
+    "bin/poudel.js",
+    "bin/postinstall.js",
+    "index.js",
+    "README.md",
+    "poudel.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "postinstall": "node ./bin/postinstall.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "github",
+    "readme",
+    "cli",
+    "download"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/santoshpoudelx/santoshpoudelx.git"
+  },
+  "homepage": "https://github.com/santoshpoudelx/santoshpoudelx#readme",
+  "bugs": {
+    "url": "https://github.com/santoshpoudelx/santoshpoudelx/issues"
+  },
+  "dependencies": {
+    "poudel": "^1.0.1"
+  }
+}

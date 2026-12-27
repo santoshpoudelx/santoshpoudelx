@@ -118,6 +118,16 @@ const santosh = {
 
 <br/><br/>
 
-<img src="./imgs/footer.webp" width="100%" alt="Footer"/>
+
 
 </div>
+
+## npm package
+
+```
+npx poudel@latest
+
+```
+<br/><br/> 
+
+<img src="./imgs/footer.webp" width="100%" alt="Footer"/>
