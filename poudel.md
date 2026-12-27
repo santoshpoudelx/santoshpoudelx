@@ -15,12 +15,12 @@ npm install poudel
 <h1> OR</h1>
 
 ```sh
-npx poudel@latest -y
+npx poudel@latest 
 ```
 <h1> OR</h1>
 
 ```sh
-npx poudel -y
+npx poudel 
 ```
 
 <h1> Else </h1>
