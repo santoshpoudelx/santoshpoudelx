@@ -22,7 +22,6 @@ npx poudel@latest
 ```sh
 npx poudel 
 ```
-
 <h1> Else </h1>
 
 ```sh
